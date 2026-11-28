@@ -28,3 +28,10 @@ export const explorerTxUrl = (signature: string) =>
 
 export const explorerAddressUrl = (address: string) =>
   `https://explorer.solana.com/address/${address}?cluster=devnet`;
+
+// "Nov 28, 2026", in UTC so the server and the browser agree
+export const formatDate = (date: string) =>
+  new Date(date).toLocaleDateString("en-US", {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });

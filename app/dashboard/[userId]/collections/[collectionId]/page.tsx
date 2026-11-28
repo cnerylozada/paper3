@@ -1,6 +1,7 @@
 import { ExternalLink, Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/commons/BackLink";
+import { KeywordList } from "@/components/commons/KeywordList";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyAddress } from "@/components/CopyAddress";
@@ -99,14 +100,7 @@ export default async function Page({
             </CardHeader>
             <CardContent className="flex flex-col gap-5">
               <p className="leading-relaxed">{collection.description}</p>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm text-muted-foreground">Keywords</span>
-                {collection.keywords.map((keyword) => (
-                  <Badge key={keyword} className="bg-primary/10 text-primary">
-                    {keyword}
-                  </Badge>
-                ))}
-              </div>
+              <KeywordList keywordList={collection.keywords} />
               <dl className="grid gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-2">
                 <div className="flex min-w-0 flex-col gap-1">
                   <dt className="text-muted-foreground">Collection address</dt>

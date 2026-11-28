@@ -1,6 +1,7 @@
 "use server";
 
 import { getNextVersion } from "@/components/assets/version";
+import { shortenAddress } from "@/components/utils";
 import { supabase } from "@/lib/supabase";
 
 // Public: the collections with at least one minted version, each with its
@@ -51,3 +52,63 @@ export const getMarketplaceCollectionList = async () => {
 export type MarketplaceCollection = Awaited<
   ReturnType<typeof getMarketplaceCollectionList>
 >[number];
+
+// Public: one collection for its page, null if it does not exist or has no
+// minted version. Its majors come newest first, each described by its newest
+// minted version (the one a buyer reads) and priced by its own .0 row
+export const getMarketplaceCollection = async (id: string) => {
+  const { data, error } = await supabase
+    .from("collections")
+    .select(
+      "id, mode, name, description, field, keywords, created_at, members:collection_members(is_creator, users(wallet_address)), assets(version, price_usd, title, description, document_type, language, created_at, mint_tx_signature)",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  // 22P02: the id is not a uuid, so no collection has it
+  if (error && error.code !== "22P02") {
+    throw new Error("Could not get the collection");
+  }
+  if (!data) return null;
+
+  const { members, assets, ...collection } = data;
+  const mintedList = assets
+    .filter((a) => a.mint_tx_signature)
+    .sort((a, b) =>
+      b.version.localeCompare(a.version, undefined, { numeric: true }),
+    );
+  if (mintedList.length === 0) return null;
+
+  const majorList = [
+    ...new Set(mintedList.map((a) => a.version.split(".")[0])),
+  ];
+  return {
+    ...collection,
+    authorList: members
+      .flatMap(({ is_creator, users }) =>
+        users
+          ? [{ wallet: shortenAddress(users.wallet_address), is_creator }]
+          : [],
+      )
+      .sort((a, b) => Number(b.is_creator) - Number(a.is_creator))
+      .map((author) => author.wallet),
+    majorList: majorList.map((major) => {
+      // The list is sorted, so the first one is the newest of the major
+      const newest = mintedList.find((a) => a.version.split(".")[0] === major)!;
+      return {
+        major,
+        priceUsd:
+          mintedList.find((a) => a.version === `${major}.0`)?.price_usd ?? null,
+        latestVersion: newest.version,
+        title: newest.title,
+        description: newest.description,
+        documentType: newest.document_type,
+        language: newest.language,
+        createdAt: newest.created_at,
+      };
+    }),
+  };
+};
+
+export type MarketplaceCollectionDetail = NonNullable<
+  Awaited<ReturnType<typeof getMarketplaceCollection>>
+>;
