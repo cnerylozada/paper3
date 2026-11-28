@@ -44,7 +44,9 @@ export const AssetVersionList = ({
       </div>
       {majorList.map((major, index) => {
         const rowList = sorted.filter((a) => parse(a.version).major === major);
-        const newest = rowList[0];
+        // A version without a mint is only a proposal in Supabase, there is no
+        // NFT yet: it does not describe the major until it is minted
+        const newest = rowList.find((a) => a.mint_tx_signature);
         return (
           <Card key={major}>
             <CardContent className="flex flex-col gap-3">
@@ -54,21 +56,23 @@ export const AssetVersionList = ({
                   <Badge className="bg-primary/10 text-primary">Latest</Badge>
                 )}
               </div>
-              <div className="flex flex-col gap-1 text-sm">
-                <p className="text-muted-foreground">
-                  Title of {newest.version}
-                </p>
-                <p className="text-base font-semibold">{newest.title}</p>
-                <p className="text-muted-foreground">
-                  Type:{" "}
-                  <span className="text-foreground">
-                    {newest.document_type}
-                  </span>
-                  {" · "}
-                  Language:{" "}
-                  <span className="text-foreground">{newest.language}</span>
-                </p>
-              </div>
+              {newest && (
+                <div className="flex flex-col gap-1 text-sm">
+                  <p className="text-muted-foreground">
+                    Title of {newest.version}
+                  </p>
+                  <p className="text-base font-semibold">{newest.title}</p>
+                  <p className="text-muted-foreground">
+                    Type:{" "}
+                    <span className="text-foreground">
+                      {newest.document_type}
+                    </span>
+                    {" · "}
+                    Language:{" "}
+                    <span className="text-foreground">{newest.language}</span>
+                  </p>
+                </div>
+              )}
               <div className="hidden grid-cols-[3rem_1fr_auto_auto] gap-x-4 border-t pt-3 text-xs font-medium tracking-wide text-muted-foreground uppercase sm:grid">
                 <span>Version</span>
                 <span>What&apos;s new</span>
@@ -88,7 +92,11 @@ export const AssetVersionList = ({
                       title={asset.whats_new ?? undefined}
                       className="order-3 col-span-2 min-w-0 line-clamp-3 leading-relaxed break-words sm:order-none sm:col-span-1"
                     >
-                      {asset.whats_new ? (
+                      {!asset.mint_tx_signature ? (
+                        <span className="text-muted-foreground">
+                          Not minted yet
+                        </span>
+                      ) : asset.whats_new ? (
                         <>
                           <span className="text-muted-foreground sm:hidden">
                             What&apos;s new:{" "}

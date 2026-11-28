@@ -8,7 +8,11 @@ import { explorerTxUrl } from "@/components/utils";
 import { EmptyVersionList } from "@/components/collections/detail/EmptyVersionList";
 import { AssetVersionList } from "@/components/assets/AssetVersionList";
 import { MemberList } from "@/components/collections/detail/MemberList";
-import { getAssetListByCollection } from "@/server/assets";
+import { TeamApprovalList } from "@/components/assets/approvals/TeamApprovalList";
+import {
+  getAssetListByCollection,
+  getPendingAssetListByCollection,
+} from "@/server/assets";
 import { getCollectionByMember } from "@/server/collections";
 
 export default async function Page({
@@ -22,6 +26,9 @@ export default async function Page({
 
   const isTeam = collection.mode === "team";
   const assetList = await getAssetListByCollection(collectionId);
+  const pendingList = isTeam
+    ? await getPendingAssetListByCollection(collectionId)
+    : [];
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
@@ -53,6 +60,14 @@ export default async function Page({
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-6">
+          {pendingList.length > 0 && collection.multisig_pda && (
+            <TeamApprovalList
+              userId={userId}
+              multisigPda={collection.multisig_pda}
+              memberList={collection.memberList}
+              pendingList={pendingList}
+            />
+          )}
           {assetList.length === 0 ? (
             <EmptyVersionList
               isCreator={collection.isCreator}

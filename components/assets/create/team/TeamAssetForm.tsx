@@ -97,15 +97,16 @@ export const TeamAssetForm = ({
       setMetadataUri(metadataUri);
 
       // 3. The proposal to mint the asset is created on the squad
-      const { signature, transactionIndex, asset } = await createAssetProposal({
-        client,
-        wallet,
-        signAndSendTransaction,
-        multisigPda,
-        collection: collectionAddress,
-        name: values.title,
-        uri: metadataUri,
-      });
+      const { signature, transactionIndex, asset, proposalPda } =
+        await createAssetProposal({
+          client,
+          wallet,
+          signAndSendTransaction,
+          multisigPda,
+          collection: collectionAddress,
+          name: values.title,
+          uri: metadataUri,
+        });
       setSignature(signature);
 
       // 4. The PDF goes to Pinata's public network
@@ -129,6 +130,7 @@ export const TeamAssetForm = ({
         nftAddress: asset,
         proposalTxSignature: signature,
         transactionIndex,
+        proposalPda,
       });
       setSavedVersion(version);
     } catch (e) {

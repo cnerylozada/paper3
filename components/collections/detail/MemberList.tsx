@@ -11,6 +11,13 @@ import {
 import { Separator } from "@/components/ui/separator";
 import type { CollectionDetail } from "@/server/collections";
 
+// The squad's permissions, set when it was created: the creator can do
+// everything, the others can only vote
+const PERMISSION_LIST = {
+  creator: ["Initiate", "Vote", "Execute"],
+  member: ["Vote"],
+};
+
 // The authors of a collection: the creator first, and a badge on the viewer
 export const MemberList = ({
   userId,
@@ -55,6 +62,18 @@ export const MemberList = ({
                   )}
                   {member.userId === userId && <Badge>You</Badge>}
                 </div>
+                {isTeam && (
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                    <span>Squad:</span>
+                    {PERMISSION_LIST[
+                      member.isCreator ? "creator" : "member"
+                    ].map((permission) => (
+                      <Badge key={permission} variant="outline">
+                        {permission}
+                      </Badge>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </li>

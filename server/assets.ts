@@ -24,6 +24,128 @@ export const getAssetListByCollection = async (collectionId: string) => {
   return data;
 };
 
+// The versions of a team collection that are not minted yet, with who approved
+// each one. Oldest first
+export const getPendingAssetListByCollection = async (collectionId: string) => {
+  const { data, error } = await supabase
+    .from("assets")
+    .select(
+      "id, version, title, whats_new, transaction_index, created_at, asset_approvals(user_id)",
+    )
+    .eq("collection_id", collectionId)
+    .is("mint_tx_signature", null)
+    .order("created_at");
+  if (error) throw new Error("Could not get the pending versions");
+  return data.map(({ asset_approvals, ...asset }) => ({
+    ...asset,
+    approvedUserIdList: asset_approvals.map((a) => a.user_id),
+  }));
+};
+
+// A member of the team approved the proposal of a version: stores the signature
+// of the approval transaction
+export const saveAssetApproval = async ({
+  assetId,
+  walletAddress,
+  txSignature,
+}: {
+  assetId: string;
+  walletAddress: string;
+  txSignature: string;
+}) => {
+  if (!assetId.trim() || !txSignature.trim()) {
+    throw new Error("Invalid approval");
+  }
+  if (!isAddress(walletAddress)) throw new Error("Invalid wallet");
+
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("id")
+    .eq("wallet_address", walletAddress)
+    .maybeSingle();
+  if (userError || !user) throw new Error("Could not save the approval");
+
+  // Only a member of the collection of that version can approve it
+  const { data: asset, error: assetError } = await supabase
+    .from("assets")
+    .select("collection_id, mint_tx_signature")
+    .eq("id", assetId)
+    .maybeSingle();
+  if (assetError || !asset) throw new Error("Could not save the approval");
+  if (asset.mint_tx_signature) throw new Error("This version is minted");
+
+  const { data: member, error: memberError } = await supabase
+    .from("collection_members")
+    .select("user_id")
+    .eq("collection_id", asset.collection_id)
+    .eq("user_id", user.id)
+    .maybeSingle();
+  if (memberError) throw new Error("Could not save the approval");
+  if (!member) throw new Error("Only a member of the team can approve");
+
+  const { error } = await supabase.from("asset_approvals").insert({
+    asset_id: assetId,
+    user_id: user.id,
+    tx_signature: txSignature,
+  });
+  if (error) {
+    // 23505: this member already approved it
+    if (error.code === "23505") throw new Error("You already approved it");
+    throw new Error("Could not save the approval");
+  }
+};
+
+// The creator executed the proposal of a version: stores the signature of the
+// transaction that minted it
+export const saveAssetMint = async ({
+  assetId,
+  walletAddress,
+  mintTxSignature,
+}: {
+  assetId: string;
+  walletAddress: string;
+  mintTxSignature: string;
+}) => {
+  if (!assetId.trim() || !mintTxSignature.trim()) {
+    throw new Error("Invalid mint");
+  }
+  if (!isAddress(walletAddress)) throw new Error("Invalid wallet");
+
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("id")
+    .eq("wallet_address", walletAddress)
+    .maybeSingle();
+  if (userError || !user) throw new Error("Could not save the mint");
+
+  const { data: asset, error: assetError } = await supabase
+    .from("assets")
+    .select("collection_id, mint_tx_signature, asset_approvals(user_id)")
+    .eq("id", assetId)
+    .maybeSingle();
+  if (assetError || !asset) throw new Error("Could not save the mint");
+  if (asset.mint_tx_signature) throw new Error("This version is minted");
+
+  // Only the creator executes, once every member approved
+  const { data: memberList, error: memberError } = await supabase
+    .from("collection_members")
+    .select("user_id, is_creator")
+    .eq("collection_id", asset.collection_id);
+  if (memberError) throw new Error("Could not save the mint");
+  if (!memberList.some((m) => m.is_creator && m.user_id === user.id)) {
+    throw new Error("Only the creator can execute");
+  }
+  if (asset.asset_approvals.length < memberList.length) {
+    throw new Error("Every member must approve first");
+  }
+
+  const { error } = await supabase
+    .from("assets")
+    .update({ mint_tx_signature: mintTxSignature })
+    .eq("id", assetId);
+  if (error) throw new Error("Could not save the mint");
+};
+
 type AssetInput = {
   collectionId: string;
   creatorWallet: string;
@@ -46,7 +168,11 @@ export const saveSoloAsset = async (
 // Stores a version of a team collection once its proposal was created. The
 // asset is minted later, when the proposal is executed
 export const saveTeamAsset = async (
-  input: AssetInput & { proposalTxSignature: string; transactionIndex: number },
+  input: AssetInput & {
+    proposalTxSignature: string;
+    transactionIndex: number;
+    proposalPda: string;
+  },
 ) => saveAsset({ ...input, mode: "team" });
 
 // Only the creator of the collection can add a version
@@ -66,11 +192,13 @@ const saveAsset = async ({
   mintTxSignature,
   proposalTxSignature,
   transactionIndex,
+  proposalPda,
 }: AssetInput & {
   mode: CollectionMode;
   mintTxSignature?: string; // solo
   proposalTxSignature?: string; // team
   transactionIndex?: number; // team
+  proposalPda?: string; // team
 }) => {
   title = title.trim();
   description = description.trim();
@@ -89,7 +217,8 @@ const saveAsset = async ({
       ? !mintTxSignature?.trim()
       : !proposalTxSignature?.trim() ||
         !Number.isInteger(transactionIndex) ||
-        transactionIndex! < 1)
+        transactionIndex! < 1 ||
+        !proposalPda?.trim())
   ) {
     throw new Error("Invalid version");
   }
@@ -141,6 +270,7 @@ const saveAsset = async ({
     mint_tx_signature: mintTxSignature ?? null,
     proposal_tx_signature: proposalTxSignature ?? null,
     transaction_index: transactionIndex ?? null,
+    proposal_pda: proposalPda ?? null,
   });
   if (error) {
     // 23505: this version (or its mint) is already stored

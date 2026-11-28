@@ -62,6 +62,7 @@ export type Database = {
           metadata_uri: string
           mint_tx_signature: string | null
           nft_address: string
+          proposal_pda: string | null
           proposal_tx_signature: string | null
           title: string
           transaction_index: number | null
@@ -79,6 +80,7 @@ export type Database = {
           metadata_uri: string
           mint_tx_signature?: string | null
           nft_address: string
+          proposal_pda?: string | null
           proposal_tx_signature?: string | null
           title: string
           transaction_index?: number | null
@@ -96,6 +98,7 @@ export type Database = {
           metadata_uri?: string
           mint_tx_signature?: string | null
           nft_address?: string
+          proposal_pda?: string | null
           proposal_tx_signature?: string | null
           title?: string
           transaction_index?: number | null

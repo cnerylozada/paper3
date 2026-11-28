@@ -93,6 +93,11 @@ export const createAssetProposal = async ({
     creator,
   });
 
+  const [proposalPda] = await multisig.getProposalPda({
+    multisigPda: squad,
+    transactionIndex,
+  });
+
   const { value: latestBlockhash } = await client.rpc
     .getLatestBlockhash()
     .send();
@@ -120,5 +125,6 @@ export const createAssetProposal = async ({
     signature: getBase58Decoder().decode(result.signature),
     transactionIndex: Number(transactionIndex),
     asset: asset.toString(),
+    proposalPda: proposalPda.toString(),
   };
 };
