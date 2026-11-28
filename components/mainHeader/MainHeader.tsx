@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
+import { HeaderNav } from "@/components/mainHeader/HeaderNav";
 import { HeaderActions } from "@/components/mainHeader/HeaderActions";
 
 export function MainHeader() {
@@ -10,6 +11,7 @@ export function MainHeader() {
           <Logo className="h-8" />
         </Link>
         <div className="flex items-center gap-3">
+          <HeaderNav />
           <HeaderActions />
         </div>
       </div>

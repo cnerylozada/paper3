@@ -25,10 +25,12 @@ import type { NextVersion } from "../version";
 // happens on submit and the progress shown above the button come from the parent
 export const AssetForm = ({
   next,
+  isTeam,
   onSubmit,
   status,
 }: {
   next: NextVersion;
+  isTeam: boolean;
   onSubmit: (values: SoloAssetValues, version: string) => Promise<void> | void;
   status?: ReactNode;
 }) => {
@@ -80,17 +82,26 @@ export const AssetForm = ({
                         {
                           value: "major",
                           title: `Major · ${next.major}`,
-                          description: `New results or a rewrite. It starts a new line after ${next.latest}.`,
+                          description: `A new milestone: new results or a rewrite. Buyers pay for it separately, with its own price. It starts a new line after ${next.latest}.`,
                         },
                         {
                           value: "minor",
                           title: `Minor · ${next.minor}`,
-                          description: `Corrections and small additions to ${next.latest}.`,
+                          description: `Small fixes and corrections to ${next.latest}. No new price: buyers of this major get it as a free update.`,
                         },
                       ]}
                     />
                   )}
                 />
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  <span className="font-medium text-foreground">
+                    When to publish which?
+                  </span>{" "}
+                  Publish a major when you reach a milestone: new results, new
+                  data or a rewrite. Publish a minor for typos, a corrected
+                  figure, references or formatting. If a buyer of {next.latest}{" "}
+                  would feel they received something new, it is a major.
+                </p>
               </div>
             )}
             <Controller
@@ -189,6 +200,7 @@ export const AssetForm = ({
       <aside>
         <PublishNotes
           version={version}
+          isTeam={isTeam}
           change={
             kind === "minor" && next.minor
               ? "minor"

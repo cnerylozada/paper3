@@ -131,6 +131,7 @@ export const SoloAssetForm = ({
 
   return (
     <AssetForm
+      isTeam={false}
       next={next}
       onSubmit={onSubmit}
       status={

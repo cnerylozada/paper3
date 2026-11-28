@@ -1,8 +1,10 @@
 import {
   ArrowUpCircle,
+  Coins,
   FileLock2,
   Lock,
   PenLine,
+  Users,
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
@@ -46,9 +48,11 @@ const Note = ({
 export const PublishNotes = ({
   version,
   change,
+  isTeam,
 }: {
   version: string; // like v3.0
   change: keyof typeof CHANGE;
+  isTeam: boolean;
 }) => (
   <Card>
     <CardHeader>
@@ -64,7 +68,27 @@ export const PublishNotes = ({
         </Badge>
       </div>
       <ul className="flex flex-col gap-4">
-        <Note icon={PenLine}>You approve one transaction in your wallet.</Note>
+        {change === "minor" ? (
+          <Note icon={Coins}>
+            A minor is a fix, not a milestone: it has no price. Buyers of this
+            major get it for free, so keep new results for a major.
+          </Note>
+        ) : (
+          <Note icon={Coins}>
+            A major is a milestone and is sold on its own, with its own price.
+            Buyers of this major always read its latest minor.
+          </Note>
+        )}
+        {isTeam ? (
+          <Note icon={Users}>
+            Publishing creates a proposal: every co-author approves it in their
+            wallet, then you execute it to mint {version}.
+          </Note>
+        ) : (
+          <Note icon={PenLine}>
+            You approve one transaction in your wallet.
+          </Note>
+        )}
         {change !== "first" && (
           <Note icon={Lock}>
             Published versions can&apos;t be edited or deleted. Publish a new

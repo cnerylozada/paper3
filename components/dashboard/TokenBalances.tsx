@@ -28,12 +28,14 @@ import { formatTokenAmount } from "@/components/utils";
 import { AppClient } from "@/lib/solana";
 import { useWalletAddress } from "@/components/hooks";
 
+// Devnet stablecoins, checked on devnet (6 decimals). USDC is Circle's devnet
+// mint; Tether has no official devnet mint, so USDT is a common test mint
+const USDC = address("4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU");
+const USDT = address("EJwZgeZrdC8TXTQbQBoL6bfuAnFUUy1PVCMB4DYPzVaS");
+const SYMBOL: Record<string, string> = { [USDC]: "USDC", [USDT]: "USDT" };
+
 // Hardcoded for now
-const MINTS = [
-  address("tksqnfjAzpYCdLpkCkNsgMi2iF3CaCVWSm1Ec2SM5Fy"),
-  address("tkvBYR38RDmjhyVC848rcwkYfu8p44N6y2bPz1X3f4E"),
-  address("tkmtgcJCzSMCzvSGZUikSSY9ZwEoMwWwsLpkofBmFYQ"),
-];
+const MINTS = [USDC, USDT];
 
 export const TokenBalances = () => {
   const client = useClient<AppClient>();
@@ -113,7 +115,14 @@ export const TokenBalances = () => {
                 ? data.map(({ mint, ata, balance }) => (
                     <TableRow key={mint}>
                       <TableCell>
-                        <CopyAddress value={mint} />
+                        <div className="flex items-center gap-2">
+                          {SYMBOL[mint] && (
+                            <span className="font-semibold">
+                              {SYMBOL[mint]}
+                            </span>
+                          )}
+                          <CopyAddress value={mint} />
+                        </div>
                       </TableCell>
                       <TableCell>
                         <CopyAddress value={ata} />

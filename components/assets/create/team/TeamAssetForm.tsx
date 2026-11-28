@@ -142,6 +142,7 @@ export const TeamAssetForm = ({
 
   return (
     <AssetForm
+      isTeam
       next={next}
       onSubmit={onSubmit}
       status={
