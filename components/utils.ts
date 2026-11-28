@@ -25,3 +25,6 @@ export const formatTokenAmount = (amount: bigint, decimals: number) => {
 
 export const explorerTxUrl = (signature: string) =>
   `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
+
+export const explorerAddressUrl = (address: string) =>
+  `https://explorer.solana.com/address/${address}?cluster=devnet`;

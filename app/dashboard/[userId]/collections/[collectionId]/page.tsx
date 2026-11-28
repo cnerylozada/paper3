@@ -8,6 +8,7 @@ import { explorerTxUrl } from "@/components/utils";
 import { EmptyVersionList } from "@/components/collections/detail/EmptyVersionList";
 import { AssetVersionList } from "@/components/assets/AssetVersionList";
 import { MemberList } from "@/components/collections/detail/MemberList";
+import { CollectionHistoryButton } from "@/components/documents/CollectionHistoryButton";
 import { TeamApprovalList } from "@/components/assets/approvals/TeamApprovalList";
 import {
   getAssetListByCollection,
@@ -53,9 +54,15 @@ export default async function Page({
             </Badge>
           )}
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {collection.name}
-        </h1>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h1 className="text-3xl font-semibold tracking-tight">
+            {collection.name}
+          </h1>
+          <CollectionHistoryButton
+            userId={userId}
+            collectionId={collectionId}
+          />
+        </div>
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
