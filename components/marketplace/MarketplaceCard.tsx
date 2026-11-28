@@ -62,6 +62,11 @@ export const MarketplaceCard = ({
           {collection.majorCount} major{" "}
           {collection.majorCount === 1 ? "version" : "versions"}
         </span>
+        {latest.priceUsd !== null && (
+          <span className="font-semibold text-foreground">
+            ${latest.priceUsd.toFixed(2)}
+          </span>
+        )}
         <span className="text-right">
           {collection.mode === "solo"
             ? "Solo author"

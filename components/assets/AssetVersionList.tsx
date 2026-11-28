@@ -46,6 +46,9 @@ export const AssetVersionList = ({
         const rowList = sorted.filter((a) => parse(a.version).major === major);
         // A version without a mint is only a proposal in Supabase, there is no
         // NFT yet: it does not describe the major until it is minted
+        // The price is only in the major's own row (v1.0), not in its minors
+        const majorPrice =
+          rowList.find((a) => a.version === `v${major}.0`)?.price_usd ?? null;
         const newest = rowList.find((a) => a.mint_tx_signature);
         return (
           <Card key={major}>
@@ -54,6 +57,11 @@ export const AssetVersionList = ({
                 <span className="text-2xl font-semibold">v{major}</span>
                 {index === 0 && (
                   <Badge className="bg-primary/10 text-primary">Latest</Badge>
+                )}
+                {majorPrice !== null && (
+                  <span className="ml-auto text-lg font-semibold">
+                    ${majorPrice.toFixed(2)}
+                  </span>
                 )}
               </div>
               {newest && (

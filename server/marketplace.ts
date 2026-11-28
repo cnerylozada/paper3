@@ -9,7 +9,7 @@ export const getMarketplaceCollectionList = async () => {
   const { data, error } = await supabase
     .from("collections")
     .select(
-      "id, mode, name, field, keywords, members:collection_members(count), assets(version, title, description, document_type, language, created_at, mint_tx_signature)",
+      "id, mode, name, field, keywords, members:collection_members(count), assets(version, price_usd, title, description, document_type, language, created_at, mint_tx_signature)",
     );
   if (error) {
     throw new Error("Could not get the marketplace");
@@ -23,6 +23,10 @@ export const getMarketplaceCollectionList = async () => {
       ).latest;
       const latest = mintedList.find((a) => a.version === latestVersion);
       if (!latest) return [];
+      // The price is the one of the latest version's major (its .0 row)
+      const major = latest.version.split(".")[0];
+      const priceUsd =
+        mintedList.find((a) => a.version === `${major}.0`)?.price_usd ?? null;
       return [
         {
           ...collection,
@@ -30,6 +34,7 @@ export const getMarketplaceCollectionList = async () => {
           majorCount: new Set(mintedList.map((a) => a.version.split(".")[0]))
             .size,
           latest: {
+            priceUsd,
             version: latest.version,
             title: latest.title,
             description: latest.description,
