@@ -1,18 +1,10 @@
-import { cacheLife } from "next/cache";
 import { HowBuyingWorks } from "@/components/marketplace/HowBuyingWorks";
 import { MarketplaceBrowser } from "@/components/marketplace/MarketplaceBrowser";
 import { getMarketplaceCollectionList } from "@/server/marketplace";
 
-// Public data, so it is cached for a few minutes
-const getCollectionList = async () => {
-  "use cache";
-  cacheLife("minutes");
-  return getMarketplaceCollectionList();
-};
-
 // Public: anyone can browse it without logging in
 export default async function Page() {
-  const collectionList = await getCollectionList();
+  const collectionList = await getMarketplaceCollectionList();
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
