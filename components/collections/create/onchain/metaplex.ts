@@ -6,28 +6,27 @@ import {
   signerIdentity,
 } from "@metaplex-foundation/umi";
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
-import type { useSignAndSendTransaction } from "@privy-io/react-auth/solana";
 import { getBase58Decoder } from "@solana/kit";
+import type {
+  SignAndSendTransaction,
+  Wallet,
+} from "@/components/commons/models";
 
-export type Wallet = Parameters<
-  ReturnType<typeof useSignAndSendTransaction>["signAndSendTransaction"]
->[0]["wallet"];
-export type SignAndSendTransaction = ReturnType<
-  typeof useSignAndSendTransaction
->["signAndSendTransaction"];
-
-// Mints a Metaplex Core collection owned by the wallet.
+// Mints a Metaplex Core collection. The wallet is its update authority unless
+// `updateAuthority` is given (a team collection: the squad's vault).
 // `name` must match the `name` of the metadata JSON that `uri` points to
 export const mintCollection = async ({
   wallet,
   signAndSendTransaction,
   name,
   uri,
+  updateAuthority,
 }: {
   wallet: Wallet; // the Privy wallet, from useWalletAddress()
   signAndSendTransaction: SignAndSendTransaction; // from useSignAndSendTransaction()
   name: string;
   uri: string;
+  updateAuthority?: string;
 }) => {
   // The wallet is the identity (fee payer and collection authority) as a
   // no-op signer: it adds no signature here, Privy signs it when sending
@@ -42,6 +41,7 @@ export const mintCollection = async ({
     collection: collectionSigner,
     name,
     uri,
+    updateAuthority: updateAuthority ? publicKey(updateAuthority) : undefined,
   }).buildAndSign(umi); // signs with the collection keypair only
 
   // Privy adds the wallet signature and sends the transaction

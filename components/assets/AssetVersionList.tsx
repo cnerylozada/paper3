@@ -106,15 +106,21 @@ export const AssetVersionList = ({
                         timeStyle: "short",
                       })}
                     </span>
-                    <a
-                      href={explorerTxUrl(asset.mint_tx_signature)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="order-4 col-span-2 inline-flex whitespace-nowrap items-center gap-1 font-medium sm:order-none sm:col-span-1 text-primary hover:underline"
-                    >
-                      Mint transaction
-                      <ExternalLink className="size-3" />
-                    </a>
+                    {asset.mint_tx_signature ? (
+                      <a
+                        href={explorerTxUrl(asset.mint_tx_signature)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="order-4 col-span-2 inline-flex whitespace-nowrap items-center gap-1 font-medium sm:order-none sm:col-span-1 text-primary hover:underline"
+                      >
+                        Mint transaction
+                        <ExternalLink className="size-3" />
+                      </a>
+                    ) : (
+                      <span className="order-4 col-span-2 text-muted-foreground sm:order-none sm:col-span-1">
+                        Waiting for approvals
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

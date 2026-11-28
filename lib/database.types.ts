@@ -60,10 +60,11 @@ export type Database = {
           id: string
           language: Database["public"]["Enums"]["asset_language"]
           metadata_uri: string
-          mint_tx_signature: string
+          mint_tx_signature: string | null
           nft_address: string
           proposal_tx_signature: string | null
           title: string
+          transaction_index: number | null
           version: string
           whats_new: string | null
         }
@@ -76,10 +77,11 @@ export type Database = {
           id?: string
           language: Database["public"]["Enums"]["asset_language"]
           metadata_uri: string
-          mint_tx_signature: string
+          mint_tx_signature?: string | null
           nft_address: string
           proposal_tx_signature?: string | null
           title: string
+          transaction_index?: number | null
           version: string
           whats_new?: string | null
         }
@@ -92,10 +94,11 @@ export type Database = {
           id?: string
           language?: Database["public"]["Enums"]["asset_language"]
           metadata_uri?: string
-          mint_tx_signature?: string
+          mint_tx_signature?: string | null
           nft_address?: string
           proposal_tx_signature?: string | null
           title?: string
+          transaction_index?: number | null
           version?: string
           whats_new?: string | null
         }

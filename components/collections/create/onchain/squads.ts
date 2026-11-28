@@ -13,7 +13,10 @@ import {
 } from "@solana/kit";
 import * as multisig from "@sqds/multisig-kit";
 import type { AppClient } from "@/lib/solana";
-import type { SignAndSendTransaction, Wallet } from "./metaplex";
+import type {
+  SignAndSendTransaction,
+  Wallet,
+} from "@/components/commons/models";
 
 // Creates a Squads multisig on devnet with the team's wallets as its members.
 // `members[0]` must be the connected wallet: it creates the squad and pays
@@ -87,8 +90,12 @@ export const createSquad = async ({
     chain: "solana:devnet",
   });
 
+  // Vault 0 is where the squad's authority lives: it owns the collection
+  const [vaultPda] = await multisig.getVaultPda({ multisigPda, index: 0 });
+
   return {
     signature: getBase58Decoder().decode(result.signature),
     multisigPda,
+    vaultPda,
   };
 };

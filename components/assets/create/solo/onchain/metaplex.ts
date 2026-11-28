@@ -10,7 +10,7 @@ import { getBase58Decoder } from "@solana/kit";
 import type {
   SignAndSendTransaction,
   Wallet,
-} from "@/components/collections/create/onchain/metaplex";
+} from "@/components/commons/models";
 
 // Mints a Metaplex Core asset inside a collection. The wallet must be the
 // collection's update authority (the one that created it).

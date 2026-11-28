@@ -91,7 +91,7 @@ export const TeamCollectionForm = () => {
     }
     try {
       // 1. The squad is created on-chain with the team as its members
-      const { multisigPda } = await createSquad({
+      const { multisigPda, vaultPda } = await createSquad({
         client,
         wallet,
         signAndSendTransaction,
@@ -106,12 +106,14 @@ export const TeamCollectionForm = () => {
       });
       setUri(url);
 
-      // 3. The collection is minted on-chain with that uri
+      // 3. The collection is minted on-chain with that uri. The squad's vault
+      // is its update authority: its assets are minted by approved proposals
       const { signature, collection: nftAddress } = await mintCollection({
         wallet,
         signAndSendTransaction,
         name: collection.name,
         uri: url,
+        updateAuthority: vaultPda,
       });
       setSignature(signature);
 
