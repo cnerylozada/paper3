@@ -1,13 +1,12 @@
 import { ExternalLink, Lock } from "lucide-react";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/commons/BackLink";
-import { KeywordList } from "@/components/commons/KeywordList";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyAddress } from "@/components/CopyAddress";
 import { explorerTxUrl } from "@/components/utils";
 import { EmptyVersionList } from "@/components/collections/detail/EmptyVersionList";
 import { AssetVersionList } from "@/components/assets/AssetVersionList";
+import { CollectionAbout } from "@/components/collections/detail/CollectionAbout";
 import { MemberList } from "@/components/collections/detail/MemberList";
 import { CollectionHistoryButton } from "@/components/documents/CollectionHistoryButton";
 import { TeamApprovalList } from "@/components/assets/approvals/TeamApprovalList";
@@ -92,48 +91,42 @@ export default async function Page({
             />
           )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">
-                About this research line
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-5">
-              <p className="leading-relaxed">{collection.description}</p>
-              <KeywordList keywordList={collection.keywords} />
-              <dl className="grid gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <dt className="text-muted-foreground">Collection address</dt>
-                  <dd>
-                    <CopyAddress value={collection.nft_address} />
-                  </dd>
-                </div>
-                <div className="flex flex-col gap-1">
-                  <dt className="text-muted-foreground">Created</dt>
-                  <dd className="flex flex-wrap items-center gap-x-2">
-                    {new Date(collection.created_at).toLocaleString("en-US", {
-                      dateStyle: "medium",
-                      timeStyle: "short",
-                    })}
-                    <a
-                      href={explorerTxUrl(collection.tx_signature)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
-                    >
-                      Transaction
-                      <ExternalLink className="size-3" />
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-              <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Lock className="size-4 shrink-0" />
-                The name is on Solana and the description and field are in its
-                metadata. None of them can be changed.
-              </p>
-            </CardContent>
-          </Card>
+          <CollectionAbout
+            description={collection.description}
+            keywordList={collection.keywords}
+          >
+            <dl className="grid gap-4 rounded-lg border bg-muted/40 p-4 text-sm sm:grid-cols-2">
+              <div className="flex min-w-0 flex-col gap-1">
+                <dt className="text-muted-foreground">Collection address</dt>
+                <dd>
+                  <CopyAddress value={collection.nft_address} />
+                </dd>
+              </div>
+              <div className="flex flex-col gap-1">
+                <dt className="text-muted-foreground">Created</dt>
+                <dd className="flex flex-wrap items-center gap-x-2">
+                  {new Date(collection.created_at).toLocaleString("en-US", {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  })}
+                  <a
+                    href={explorerTxUrl(collection.tx_signature)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-primary hover:underline"
+                  >
+                    Transaction
+                    <ExternalLink className="size-3" />
+                  </a>
+                </dd>
+              </div>
+            </dl>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Lock className="size-4 shrink-0" />
+              The name is on Solana and the description and field are in its
+              metadata. None of them can be changed.
+            </p>
+          </CollectionAbout>
         </div>
         <aside className="flex flex-col gap-6">
           <MemberList

@@ -2,8 +2,7 @@ import { notFound } from "next/navigation";
 import { BackLink } from "@/components/commons/BackLink";
 import { MarketplaceMajorCard } from "@/components/marketplace/MarketplaceMajorCard";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { KeywordList } from "@/components/commons/KeywordList";
+import { CollectionAbout } from "@/components/collections/detail/CollectionAbout";
 import { RegisteredOnSolana } from "@/components/marketplace/RegisteredOnSolana";
 import { formatDate } from "@/components/utils";
 import { getMarketplaceCollection } from "@/server/marketplace";
@@ -33,7 +32,7 @@ export default async function Page({
           </Badge>
           <RegisteredOnSolana />
         </div>
-        <h1 className="max-w-4xl text-3xl font-semibold tracking-tight">
+        <h1 className="max-w-4xl text-3xl font-semibold tracking-tight break-words">
           {collection.name}
         </h1>
         <div className="flex flex-wrap items-center gap-2">
@@ -48,20 +47,16 @@ export default async function Page({
         </div>
       </div>
 
-      <Card className="border-l-4 border-l-primary">
-        <CardContent className="flex flex-col gap-3">
-          <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            About this research line
-          </h2>
-          <p>{collection.description}</p>
-          <KeywordList keywordList={collection.keywords} />
-          <p className="text-xs text-muted-foreground">
-            Set when the collection was minted on{" "}
-            {formatDate(collection.created_at)}. It doesn&apos;t change between
-            versions.
-          </p>
-        </CardContent>
-      </Card>
+      <CollectionAbout
+        description={collection.description}
+        keywordList={collection.keywords}
+      >
+        <p className="text-xs text-muted-foreground">
+          Set when the collection was minted on{" "}
+          {formatDate(collection.created_at)}. It doesn&apos;t change between
+          versions.
+        </p>
+      </CollectionAbout>
 
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">

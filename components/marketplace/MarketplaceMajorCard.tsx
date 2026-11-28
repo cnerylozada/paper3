@@ -32,8 +32,12 @@ export const MarketplaceMajorCard = ({
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <h3 className="text-lg leading-snug font-semibold">{major.title}</h3>
-        <p className="text-sm text-muted-foreground">{major.description}</p>
+        <h3 className="text-lg leading-snug font-semibold break-words">
+          {major.title}
+        </h3>
+        <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
+          {major.description}
+        </p>
       </div>
       <div className="flex flex-wrap gap-1.5">
         <Badge variant="secondary">{major.documentType}</Badge>
