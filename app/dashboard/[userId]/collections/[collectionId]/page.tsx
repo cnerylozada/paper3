@@ -6,7 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CopyAddress } from "@/components/CopyAddress";
 import { explorerTxUrl } from "@/components/utils";
 import { EmptyVersionList } from "@/components/collections/detail/EmptyVersionList";
+import { AssetVersionList } from "@/components/assets/AssetVersionList";
 import { MemberList } from "@/components/collections/detail/MemberList";
+import { getAssetListByCollection } from "@/server/assets";
 import { getCollectionByMember } from "@/server/collections";
 
 export default async function Page({
@@ -19,6 +21,7 @@ export default async function Page({
   if (!collection) notFound();
 
   const isTeam = collection.mode === "team";
+  const assetList = await getAssetListByCollection(collectionId);
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6">
@@ -42,9 +45,6 @@ export default async function Page({
               You are a co-author
             </Badge>
           )}
-          <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300">
-            Not on the marketplace yet
-          </Badge>
         </div>
         <h1 className="text-3xl font-semibold tracking-tight">
           {collection.name}
@@ -53,10 +53,21 @@ export default async function Page({
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="flex flex-col gap-6">
-          <EmptyVersionList
-            isCreator={collection.isCreator}
-            createHref={`/dashboard/${userId}/collections/${collectionId}/assets/create/${collection.mode}`}
-          />
+          {assetList.length === 0 ? (
+            <EmptyVersionList
+              isCreator={collection.isCreator}
+              createHref={`/dashboard/${userId}/collections/${collectionId}/assets/create/${collection.mode}`}
+            />
+          ) : (
+            <AssetVersionList
+              assetList={assetList}
+              createHref={
+                collection.isCreator
+                  ? `/dashboard/${userId}/collections/${collectionId}/assets/create/${collection.mode}`
+                  : undefined
+              }
+            />
+          )}
 
           <Card>
             <CardHeader>
@@ -102,8 +113,8 @@ export default async function Page({
               </dl>
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Lock className="size-4 shrink-0" />
-                Title, description and field were saved on Solana at creation
-                and can&apos;t be changed.
+                The name is on Solana and the description and field are in its
+                metadata. None of them can be changed.
               </p>
             </CardContent>
           </Card>

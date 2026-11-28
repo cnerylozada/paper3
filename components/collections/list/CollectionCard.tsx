@@ -4,7 +4,7 @@ import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import type { CollectionCardItem } from "@/server/collections";
 
 // One collection of the list: its mode, the user's role in it, its field, its
-// name, and the next step (there are no versions yet)
+// name, and either its versions summary or the next step (no versions yet)
 export const CollectionCard = ({
   userId,
   collection,
@@ -12,7 +12,7 @@ export const CollectionCard = ({
   userId: string;
   collection: CollectionCardItem;
 }) => (
-  <Card>
+  <Card className="h-full justify-between">
     <CardContent className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -33,26 +33,47 @@ export const CollectionCard = ({
           {collection.field}
         </span>
       </div>
-      <h2 className="text-xl leading-snug font-semibold">{collection.name}</h2>
-      <div className="flex flex-col gap-1 rounded-lg border border-dashed bg-muted/40 p-4">
-        <p className="font-medium">No versions yet</p>
-        <p className="text-sm text-muted-foreground">
+      <h2 className="line-clamp-2 text-xl leading-snug font-semibold">
+        {collection.name}
+      </h2>
+      {collection.latestVersion ? (
+        <dl className="grid h-16 grid-cols-3 items-center gap-2 rounded-lg bg-muted/40 px-4 text-sm">
+          <div>
+            <dt className="text-xs text-muted-foreground">Latest</dt>
+            <dd className="font-semibold">{collection.latestVersion}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Majors</dt>
+            <dd className="font-semibold">{collection.majorCount}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted-foreground">Authors</dt>
+            <dd className="font-semibold">{collection.memberCount}</dd>
+          </div>
+        </dl>
+      ) : (
+        <p className="flex h-16 items-center rounded-lg border border-dashed bg-muted/40 px-4 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">No versions yet.</span>{" "}
           {collection.isCreator
-            ? "Not on the marketplace. Upload your first draft to publish v1.0 and set its price."
-            : "Not on the marketplace. The creator will publish v1.0."}
+            ? "Publish v1.0 to add the first draft."
+            : "The creator will publish v1.0."}
         </p>
-      </div>
+      )}
     </CardContent>
     <CardFooter className="justify-between gap-2">
       <span className="text-sm text-muted-foreground">
-        Created{" "}
-        {new Date(collection.created_at).toLocaleString("en-US", {
+        {collection.publishedAt ? "Published" : "Created"}{" "}
+        {new Date(
+          collection.publishedAt ?? collection.created_at,
+        ).toLocaleString("en-US", {
           dateStyle: "medium",
           timeStyle: "short",
         })}
       </span>
       <AppLinkButton href={`/dashboard/${userId}/collections/${collection.id}`}>
-        {collection.isCreator ? "Publish first version" : "Open"}
+        {collection.isCreator && !collection.latestVersion
+          ? "Publish first version"
+          : "Open"}
       </AppLinkButton>
     </CardFooter>
   </Card>

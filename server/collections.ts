@@ -1,6 +1,7 @@
 "use server";
 
 import { isAddress } from "@solana/kit";
+import { getNextVersion } from "@/components/assets/version";
 import {
   MAX_COLLECTION_NAME_LENGTH,
   MAX_DESCRIPTION_LENGTH,
@@ -144,7 +145,7 @@ export const getCollectionListByMember = async (userId: string) => {
   const { data, error } = await supabase
     .from("collection_members")
     .select(
-      "is_creator, collections(id, mode, name, field, created_at, members:collection_members(count))",
+      "is_creator, collections(id, mode, name, field, created_at, members:collection_members(count), assets(version, created_at))",
     )
     .eq("user_id", userId);
   if (error) {
@@ -154,12 +155,21 @@ export const getCollectionListByMember = async (userId: string) => {
   return data
     .flatMap(({ is_creator, collections }) => {
       if (!collections) return [];
-      const { members, ...collection } = collections;
+      const { members, assets, ...collection } = collections;
+      const versionList = assets.map(({ version }) => version);
       return [
         {
           ...collection,
           memberCount: members[0]?.count ?? 1,
           isCreator: is_creator,
+          // null while nothing was published
+          latestVersion: getNextVersion(versionList).latest,
+          majorCount: new Set(versionList.map((v) => v.split(".")[0])).size,
+          publishedAt:
+            assets
+              .map((a) => a.created_at)
+              .sort()
+              .at(-1) ?? null,
         },
       ];
     })

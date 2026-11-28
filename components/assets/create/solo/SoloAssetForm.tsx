@@ -190,12 +190,12 @@ export const SoloAssetForm = ({
                         {
                           value: "major",
                           title: `Major · ${next.major}`,
-                          description: `New results or a rewrite. Sold separately, buyers of ${next.latest} don't get it.`,
+                          description: `New results or a rewrite. It starts a new line after ${next.latest}.`,
                         },
                         {
                           value: "minor",
                           title: `Minor · ${next.minor}`,
-                          description: `Corrections and small additions. Free for everyone with ${next.latest} access.`,
+                          description: `Corrections and small additions to ${next.latest}.`,
                         },
                       ]}
                     />
@@ -219,7 +219,7 @@ export const SoloAssetForm = ({
             <AppTextInput
               id="solo-asset-title"
               label="Version title"
-              hint={`The title of this draft only. Buyers see it on the ${version} card.`}
+              hint={`The title of this draft only. It shows on the ${version} card.`}
               error={errors.title?.message}
               aside={
                 <LengthCounter length={titleLength} max={MAX_TITLE_LENGTH} />
@@ -229,7 +229,7 @@ export const SoloAssetForm = ({
             <AppTextArea
               id="solo-asset-description"
               label="Version description"
-              hint={`Shown free to buyers, and on the marketplace card while ${version} is the latest.`}
+              hint={`Shown with ${version} in the version list.`}
               maxLength={MAX_DESCRIPTION_LENGTH}
               error={errors.description?.message}
               aside={

@@ -10,16 +10,16 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-// What the version being published is, and what it means for buyers
+// What the version being published is
 const CHANGE = {
   first: { label: "Your first version", style: "bg-primary/10 text-primary" },
   major: {
-    label: "New major, sold separately",
+    label: "New major version",
     style:
       "bg-amber-100 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300",
   },
   minor: {
-    label: "New minor, free for buyers",
+    label: "Minor update",
     style:
       "bg-green-100 text-green-800 dark:bg-green-950/40 dark:text-green-300",
   },
@@ -67,8 +67,8 @@ export const PublishNotes = ({
         <Note icon={PenLine}>You approve one transaction in your wallet.</Note>
         {change !== "first" && (
           <Note icon={Lock}>
-            Published versions can&apos;t be edited or deleted. Upload a new
-            minor to fix something.
+            Published versions can&apos;t be edited or deleted. Publish a new
+            version to fix something.
           </Note>
         )}
         {change !== "first" && (

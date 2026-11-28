@@ -8,7 +8,6 @@ const VERSION_FIELD_LIST = [
   "Description",
   "Document type",
   "Language",
-  "Price",
 ];
 
 // Shown while a collection has no versions: the next step is to publish v1.0
@@ -28,8 +27,8 @@ export const EmptyVersionList = ({
       <h2 className="text-2xl font-semibold tracking-tight">No versions yet</h2>
       <p className="max-w-md text-muted-foreground">
         {isCreator
-          ? "Upload your first draft to publish v1.0. Then the collection appears on the marketplace."
-          : "The creator will publish v1.0. Then the collection appears on the marketplace."}
+          ? "Upload your first draft to publish v1.0."
+          : "The creator will publish v1.0."}
       </p>
     </div>
     <div className="flex flex-col items-center gap-2">

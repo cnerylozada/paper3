@@ -15,7 +15,9 @@ import type { AssetDocumentType, AssetLanguage } from "./models/assets";
 export const getAssetListByCollection = async (collectionId: string) => {
   const { data, error } = await supabase
     .from("assets")
-    .select("version")
+    .select(
+      "version, title, document_type, language, whats_new, mint_tx_signature, created_at",
+    )
     .eq("collection_id", collectionId);
   if (error) throw new Error("Could not get the assets");
   return data;
