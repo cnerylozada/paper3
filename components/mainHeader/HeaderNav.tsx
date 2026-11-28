@@ -31,7 +31,7 @@ export const HeaderNav = () => {
     .sort((a, b) => b.length - a.length)[0];
 
   return (
-    <nav className="flex items-center gap-1">
+    <nav className="flex items-center gap-1 whitespace-nowrap">
       {linkList.map(({ href, label }) => (
         <Button
           key={href}

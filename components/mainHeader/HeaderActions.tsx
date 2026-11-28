@@ -36,7 +36,7 @@ export const HeaderActions = () => {
         <img
           src={wallet.standardWallet.icon}
           alt={wallet.standardWallet.name}
-          className="size-4 rounded-sm"
+          className="hidden size-4 rounded-sm sm:block"
         />
         <Balance address={address(wallet.address)} />
         <span className="h-4 w-px bg-border" />
