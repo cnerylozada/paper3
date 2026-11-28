@@ -124,10 +124,12 @@ export const SoloAssetForm = ({
         mintTxSignature: signature,
       });
       setSavedVersion(version);
+      return true;
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not publish the version",
       );
+      return false;
     }
   };
 

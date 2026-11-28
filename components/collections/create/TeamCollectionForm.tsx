@@ -17,6 +17,7 @@ import { saveCollection } from "@/server/collections";
 import { uploadTeamCollection } from "@/server/pinata/teamCollection";
 import { explorerTxUrl } from "@/components/utils";
 import { mintCollection } from "./onchain/metaplex";
+import { getCreatePotInstruction } from "./onchain/splitPot";
 import { createSquad } from "./onchain/squads";
 import {
   teamCollectionSchema,
@@ -57,6 +58,7 @@ export const TeamCollectionForm = () => {
     control,
     setError: setFormError,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<TeamCollectionInput, unknown, TeamCollectionValues>({
     resolver: zodResolver(teamCollectionSchema),
@@ -106,19 +108,31 @@ export const TeamCollectionForm = () => {
       });
       setUri(url);
 
-      // 3. The collection is minted on-chain with that uri. The squad's vault
-      // is its update authority: its assets are minted by approved proposals
+      // 3. The revenue pot is created with the id the collection will have in
+      // Supabase, together with the mint in one transaction. The squad's vault
+      // is the collection's update authority: its assets are minted by
+      // approved proposals
+      const id = crypto.randomUUID();
+      const { instruction, vault } = await getCreatePotInstruction({
+        client,
+        creator: wallet.address,
+        collectionId: id,
+        members: team,
+      });
       const { signature, collection: nftAddress } = await mintCollection({
         wallet,
         signAndSendTransaction,
         name: collection.name,
         uri: url,
         updateAuthority: vaultPda,
+        extraInstruction: instruction,
       });
       setSignature(signature);
 
       // 4. The collection and its members are stored
       await saveCollection({
+        id,
+        revenueVault: vault,
         mode: "team",
         creatorWallet: wallet.address,
         members: team,
@@ -129,6 +143,7 @@ export const TeamCollectionForm = () => {
         multisigPda,
       });
       setIsSaved(true);
+      reset();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not create the team");
     }

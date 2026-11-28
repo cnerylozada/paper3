@@ -75,7 +75,7 @@ Installed `@solana/react` types differ from its README in places (e.g. `useTrack
 
 ### Collections (create flow)
 
-Route `/dashboard/[userId]/collections/create` renders `CreateCollectionForm` (`components/collections/create/`): a `RadioCardGroup` for solo/team mode, then `SoloCollectionForm` or `TeamCollectionForm`, plus `CollectionSummary`. Zod schemas are only in `components/collections/create/schemas.ts`; constants (limits, field list) are in `models.ts` next to it. Limits follow the NFT: name at most 32 bytes (UTF-8, `byteLength`), uri at most 200 chars; description (max 400) is off-chain only. Each collection has a `field` (enum) and 1-5 `keywords`, saved as Field/Keywords attributes in the Pinata JSON (`server/pinata/utils.ts`, `topicAttributes`). Pinata uploads are server actions in `server/pinata/`; never print `PINATA_JWT`. `saveCollection` (`server/collections.ts`) stores the collection and its members after minting (both forms call it; the team form creates the Squad first with `createSquad`, which returns `{ signature, multisigPda }`). `getCollectionListByMember(userId)` lists the collections a user created or co-authors, and `components/collections/list/MyCollectionList` renders them as `CollectionCard`s on the dashboard. The app uses `cacheComponents`: awaiting `params` outside `Suspense` gives a "Blocking Route" error.
+Route `/dashboard/[userId]/collections/create` renders `CreateCollectionForm` (`components/collections/create/`): a `RadioCardGroup` for solo/team mode, then `SoloCollectionForm` or `TeamCollectionForm`, plus `CollectionSummary`. Zod schemas are only in `components/collections/create/schemas.ts`; constants (limits, field list) are in `models.ts` next to it. Limits follow the NFT: name at most 32 bytes (UTF-8, `byteLength`), uri at most 200 chars; description (max 400) is off-chain only. Each collection has a `field` (enum) and 1-5 `keywords`, saved as Field/Keywords attributes in the Pinata JSON (`server/pinata/utils.ts`, `topicAttributes`). Pinata uploads are server actions in `server/pinata/`; never print `PINATA_JWT`. `saveCollection` (`server/collections.ts`) stores the collection and its members after minting (both forms call it; the team form creates the Squad first with `createSquad`, which returns `{ signature, multisigPda }`). `getCollectionListByMember(userId)` lists the collections a user created or co-authors, and `components/collections/list/MyCollectionList` renders them as `CollectionCard`s on the dashboard. **Revenue vault:** every collection has a pot of the `paper3_split` program (`lib/programs/paper3_split`, `client.paper3Split`), whose USDC vault receives what buyers pay. Both forms create it in the same transaction as the collection mint (`getCreatePotInstruction` in `create/onchain/splitPot.ts`, a Kit instruction turned into a Umi one and passed to `mintCollection` as `extraInstruction`). The pot's seed is the collection's Supabase id as 16 bytes, so the form generates the id (`crypto.randomUUID()`) before and `saveCollection` inserts the row with it and `revenue_vault` (not null). The earned amount is never stored: read it from the chain (vault balance + `pot.total_withdrawn`). The app uses `cacheComponents`: awaiting `params` outside `Suspense` gives a "Blocking Route" error.
 
 ### Assets (publish a version)
 
@@ -96,10 +96,13 @@ The layout follows the example records (`paper3-provenance-{solo,team}-EXAMPLE.p
 Each program lives in `lib/programs/<name>/` (`idl.json`, `codama.json`, and the `generated/` output, which is never edited by hand). Run from the project root, in this order:
 
 1. Put the Anchor IDL at `lib/programs/<name>/idl.json`.
-2. Create the config. The argument is where the **config** is written (never the IDL path). Answer the IDL prompt with the IDL's path and pick only the JavaScript preset:
+2. Create the config. The argument is where the **config** is written (never the IDL path). Answer the prompts like this:
    ```sh
    npx codama init lib/programs/<name>/codama.json
    ```
+   - IDL path: `./lib/programs/<name>/idl.json` (from the project root).
+   - Presets: select only **JavaScript** (deselect Rust).
+   - Any folder prompt for the generated package: `lib/programs/<name>` (it ends up in `args`; step 3 replaces it anyway).
 3. **Edit the generated `codama.json` before running anything.** `init` only writes the IDL path from the prompt and `"args": ["<package folder>"]`, so `run` would create `src/generated` and a `package.json`. Change it to:
    ```json
    {

@@ -32,13 +32,15 @@ export const AssetForm = ({
 }: {
   next: NextVersion;
   isTeam: boolean;
-  onSubmit: (values: SoloAssetValues, version: string) => Promise<void> | void;
+  // Resolves true when the version was saved: the form is cleared then
+  onSubmit: (values: SoloAssetValues, version: string) => Promise<boolean>;
   status?: ReactNode;
 }) => {
   const {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<SoloAssetValues>({
     resolver: zodResolver(soloAssetSchema),
@@ -65,7 +67,9 @@ export const AssetForm = ({
         <CardContent>
           <form
             className="flex flex-col gap-5"
-            onSubmit={handleSubmit((values) => onSubmit(values, version))}
+            onSubmit={handleSubmit(async (values) => {
+              if (await onSubmit(values, version)) reset();
+            })}
             noValidate
           >
             {next.minor && (

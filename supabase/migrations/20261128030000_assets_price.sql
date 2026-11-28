@@ -8,7 +8,7 @@ alter table public.assets
 -- The default also filled the versions that already exist: minors have none
 update public.assets set price_usd = null where version not like '%.0';
 
--- The one address of a collection that receives the money of all its majors.
--- Solo: the creator's wallet. Team: vault 1 of the squad (vault 0 only holds
--- the NFTs). Null for the collections created before it
-alter table public.collections add column revenue_vault text;
+-- The vault of the collection's revenue pot (paper3_split program), created
+-- with the collection. It receives the money of all its majors, and the earned
+-- amount is read from the chain, never stored
+alter table public.collections add column revenue_vault text not null;

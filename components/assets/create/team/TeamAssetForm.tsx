@@ -135,10 +135,12 @@ export const TeamAssetForm = ({
         proposalPda,
       });
       setSavedVersion(version);
+      return true;
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not create the proposal",
       );
+      return false;
     }
   };
 

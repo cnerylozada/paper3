@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useClient } from "@solana/react";
 import { useState } from "react";
+import type { AppClient } from "@/lib/solana";
 import { useSignAndSendTransaction } from "@privy-io/react-auth/solana";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { StatusAlert } from "@/components/commons/StatusAlert";
@@ -19,6 +21,7 @@ import { AppTextArea } from "@/components/commons/AppTextArea";
 import { CantChangeBadge } from "@/components/commons/CantChangeBadge";
 import { LengthCounter } from "@/components/commons/LengthCounter";
 import { mintCollection } from "./onchain/metaplex";
+import { getCreatePotInstruction } from "./onchain/splitPot";
 import { soloCollectionSchema, type SoloCollectionValues } from "./schemas";
 import {
   MAX_COLLECTION_NAME_LENGTH,
@@ -30,6 +33,7 @@ import {
 // Collection for the papers of one student (docs/metadata/solo/collection.json)
 export const SoloCollectionForm = () => {
   const { wallet, noWalletFallback } = useWalletAddress();
+  const client = useClient<AppClient>();
 
   const [uri, setUri] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
@@ -42,6 +46,7 @@ export const SoloCollectionForm = () => {
     register,
     control,
     handleSubmit,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<SoloCollectionValues>({
     resolver: zodResolver(soloCollectionSchema),
@@ -66,18 +71,29 @@ export const SoloCollectionForm = () => {
       });
       setUri(url);
 
-      // 2. The collection is minted on-chain with that uri
+      // 2. The revenue pot is created with the id the collection will have in
+      // Supabase, together with the mint in one transaction
+      const id = crypto.randomUUID();
+      const { instruction, vault } = await getCreatePotInstruction({
+        client,
+        creator: wallet.address,
+        collectionId: id,
+        members: [wallet.address],
+      });
       const { signature, collection } = await mintCollection({
         wallet,
         signAndSendTransaction,
         name: values.name,
         uri: url,
+        extraInstruction: instruction,
       });
 
       setSignature(signature);
 
       // 3. The collection and its only member (the creator) are stored
       await saveCollection({
+        id,
+        revenueVault: vault,
         mode: "solo",
         creatorWallet: wallet.address,
         members: [wallet.address],
@@ -87,6 +103,7 @@ export const SoloCollectionForm = () => {
         txSignature: signature,
       });
       setIsSaved(true);
+      reset();
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Could not create the collection",

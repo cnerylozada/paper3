@@ -6,13 +6,14 @@ import { useUserId } from "@/components/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Marketplace is public; My purchases needs a logged in user
+// Home and Marketplace are public; My purchases needs a logged in user
 export const HeaderNav = () => {
   const pathname = usePathname();
   const userId = useUserId();
 
   // The longest match wins, so /dashboard/<id> is not active on /dashboard/<id>/purchases
   const linkList = [
+    { href: "/", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
     ...(userId
       ? [
@@ -24,7 +25,9 @@ export const HeaderNav = () => {
 
   const activeHref = linkList
     .map((link) => link.href)
-    .filter((href) => pathname.startsWith(href))
+    .filter((href) =>
+      href === "/" ? pathname === "/" : pathname.startsWith(href),
+    )
     .sort((a, b) => b.length - a.length)[0];
 
   return (

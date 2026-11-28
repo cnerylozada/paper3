@@ -15,6 +15,8 @@ import { isValidTopic } from "./pinata/utils";
 // wallets of everyone in it, the creator included (a solo collection has just
 // the creator). Every member must have logged in before, so they have a user
 export const saveCollection = async ({
+  id,
+  revenueVault,
   mode,
   creatorWallet,
   members,
@@ -27,6 +29,8 @@ export const saveCollection = async ({
   txSignature,
   multisigPda,
 }: {
+  id: string; // the id the collection's revenue pot was created with
+  revenueVault: string; // the pot's USDC vault
   mode: CollectionMode;
   creatorWallet: string;
   members: string[];
@@ -61,6 +65,9 @@ export const saveCollection = async ({
   ) {
     throw new Error("Invalid wallet");
   }
+  if (!isAddress(revenueVault)) {
+    throw new Error("Invalid vault");
+  }
   if (new Set(members).size !== members.length) {
     throw new Error("A wallet is listed twice");
   }
@@ -94,6 +101,8 @@ export const saveCollection = async ({
   const { data: collection, error } = await supabase
     .from("collections")
     .insert({
+      id,
+      revenue_vault: revenueVault,
       creator_id: creator.id,
       mode,
       name,

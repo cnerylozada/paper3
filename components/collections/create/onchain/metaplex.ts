@@ -4,6 +4,7 @@ import {
   generateSigner,
   publicKey,
   signerIdentity,
+  type WrappedInstruction,
 } from "@metaplex-foundation/umi";
 import { createUmi } from "@metaplex-foundation/umi-bundle-defaults";
 import { getBase58Decoder } from "@solana/kit";
@@ -21,12 +22,14 @@ export const mintCollection = async ({
   name,
   uri,
   updateAuthority,
+  extraInstruction,
 }: {
   wallet: Wallet; // the Privy wallet, from useWalletAddress()
   signAndSendTransaction: SignAndSendTransaction; // from useSignAndSendTransaction()
   name: string;
   uri: string;
   updateAuthority?: string;
+  extraInstruction?: WrappedInstruction; // runs in the same transaction
 }) => {
   // The wallet is the identity (fee payer and collection authority) as a
   // no-op signer: it adds no signature here, Privy signs it when sending
@@ -37,12 +40,14 @@ export const mintCollection = async ({
   // The collection is a new account, so it needs its own keypair
   const collectionSigner = generateSigner(umi);
 
-  const collectionTx = await createCollection(umi, {
+  let builder = createCollection(umi, {
     collection: collectionSigner,
     name,
     uri,
     updateAuthority: updateAuthority ? publicKey(updateAuthority) : undefined,
-  }).buildAndSign(umi); // signs with the collection keypair only
+  });
+  if (extraInstruction) builder = builder.add(extraInstruction);
+  const collectionTx = await builder.buildAndSign(umi); // signs with the collection keypair only
 
   // Privy adds the wallet signature and sends the transaction
   const collectionTxResult = await signAndSendTransaction({
