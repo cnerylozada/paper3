@@ -6,6 +6,7 @@ import {
   MAX_TITLE_LENGTH,
   MAX_WHATS_NEW_LENGTH,
 } from "@/components/assets/models";
+import { isValidPrice } from "@/components/assets/utils";
 import { getNextVersion } from "@/components/assets/version";
 import { Constants } from "@/lib/database.types";
 import { supabase } from "@/lib/supabase";
@@ -155,6 +156,7 @@ type AssetInput = {
   documentType: AssetDocumentType;
   language: AssetLanguage;
   whatsNew: string;
+  price: string; // USD, only used by a major
   fileUri: string; // the PDF in Pinata
   metadataUri: string; // the NFT's JSON, the on-chain uri
   nftAddress: string;
@@ -186,6 +188,7 @@ const saveAsset = async ({
   documentType,
   language,
   whatsNew,
+  price,
   fileUri,
   metadataUri,
   nftAddress,
@@ -203,7 +206,10 @@ const saveAsset = async ({
   title = title.trim();
   description = description.trim();
   whatsNew = whatsNew.trim();
+  // Only a major (v1.0, v2.0...) has a price; a minor is a free update of it
+  const isMajor = version.endsWith(".0");
   if (
+    (isMajor && !isValidPrice(price.trim())) ||
     !title ||
     title.length > MAX_TITLE_LENGTH ||
     !description ||
@@ -264,6 +270,7 @@ const saveAsset = async ({
     document_type: documentType,
     language,
     whats_new: whatsNew || null,
+    price_usd: isMajor ? Number(price) : null,
     file_uri: fileUri,
     metadata_uri: metadataUri,
     nft_address: nftAddress,

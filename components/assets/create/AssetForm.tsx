@@ -13,6 +13,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Constants } from "@/lib/database.types";
 import { PublishNotes } from "./PublishNotes";
 import {
+  DEFAULT_PRICE_USD,
   MAX_DESCRIPTION_LENGTH,
   MAX_TITLE_LENGTH,
   MAX_WHATS_NEW_LENGTH,
@@ -45,6 +46,7 @@ export const AssetForm = ({
       kind: "major",
       title: "",
       description: "",
+      price: DEFAULT_PRICE_USD,
       whatsNew: "",
     },
   });
@@ -55,6 +57,7 @@ export const AssetForm = ({
   const whatsNewLength = useWatch({ control, name: "whatsNew" }).length;
 
   const version = kind === "minor" && next.minor ? next.minor : next.major;
+  const isMajor = version.endsWith(".0");
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
@@ -170,6 +173,16 @@ export const AssetForm = ({
                 />
               )}
             />
+            {isMajor && (
+              <AppTextInput
+                id="asset-price"
+                label="Price of this major (USD)"
+                hint={`Buyers pay it once for ${version} and read its latest update for 60 days. It can't be changed after you publish.`}
+                inputMode="decimal"
+                error={errors.price?.message}
+                {...register("price")}
+              />
+            )}
             {next.latest && (
               <AppTextArea
                 id="asset-whats-new"

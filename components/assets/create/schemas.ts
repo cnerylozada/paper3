@@ -5,9 +5,11 @@ import {
   MAX_DESCRIPTION_LENGTH,
   MAX_PDF_BYTES,
   MAX_PDF_MB,
+  MIN_PRICE_USD,
   MAX_TITLE_LENGTH,
   MAX_WHATS_NEW_LENGTH,
 } from "../models";
+import { isValidPrice } from "../utils";
 
 export const soloAssetSchema = z.object({
   kind: z.enum(["major", "minor"]),
@@ -33,6 +35,14 @@ export const soloAssetSchema = z.object({
       Constants.public.Enums.asset_language.includes(value as AssetLanguage),
     "Choose a language",
   ),
+  // Only a major has a price; for a minor the field is hidden and not used
+  price: z
+    .string()
+    .trim()
+    .refine(
+      isValidPrice,
+      `A price of at least ${MIN_PRICE_USD} USD, up to 2 decimals`,
+    ),
   whatsNew: z
     .string()
     .trim()

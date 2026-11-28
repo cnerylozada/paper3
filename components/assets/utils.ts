@@ -1,3 +1,9 @@
+import { MIN_PRICE_USD } from "./models";
+
+// A price like 1 or 1.50 (at most 2 decimals), at least the minimum
+export const isValidPrice = (price: string) =>
+  /^\d+(\.\d{1,2})?$/.test(price) && Number(price) >= MIN_PRICE_USD;
+
 export const toHex = (bytes: Uint8Array) =>
   Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 
