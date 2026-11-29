@@ -154,7 +154,7 @@ export const getCollectionListByMember = async (userId: string) => {
   const { data, error } = await supabase
     .from("collection_members")
     .select(
-      "is_creator, collections(id, mode, name, field, created_at, members:collection_members(count), assets(version, created_at))",
+      "is_creator, collections(id, mode, name, field, revenue_vault, created_at, members:collection_members(count), assets(version, created_at))",
     )
     .eq("user_id", userId);
   if (error) {
@@ -202,7 +202,7 @@ export const getCollectionByMember = async (
   const { data, error } = await supabase
     .from("collection_members")
     .select(
-      "is_creator, collections(id, mode, name, description, field, keywords, nft_address, tx_signature, multisig_pda, created_at, members:collection_members(is_creator, users(id, wallet_address)))",
+      "is_creator, collections(id, mode, name, description, field, keywords, nft_address, revenue_vault, tx_signature, multisig_pda, created_at, members:collection_members(is_creator, users(id, wallet_address)))",
     )
     .eq("user_id", userId)
     .eq("collection_id", collectionId)

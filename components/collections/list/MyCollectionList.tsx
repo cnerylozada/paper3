@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { AppLinkButton } from "@/components/commons/AppLinkButton";
 import { getCollectionListByMember } from "@/server/collections";
+import { EarningsSummary } from "@/components/dashboard/EarningsSummary";
 import { CollectionCard } from "./CollectionCard";
 
 // The collections of a user, as creator or co-author, under their header
@@ -36,13 +37,23 @@ export const MyCollectionList = async ({
           You are not in any collection yet.
         </p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {collectionList.map((collection) => (
-            <li key={collection.id}>
-              <CollectionCard userId={userId} collection={collection} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <EarningsSummary
+            collectionCount={collectionList.length}
+            vaultList={collectionList.flatMap((c) =>
+              c.revenue_vault
+                ? [{ vault: c.revenue_vault, memberCount: c.memberCount }]
+                : [],
+            )}
+          />
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {collectionList.map((collection) => (
+              <li key={collection.id}>
+                <CollectionCard userId={userId} collection={collection} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   );

@@ -26,7 +26,7 @@ export const MarketplaceCard = ({
           </div>
 
           <div className="flex flex-col gap-3">
-            <h2 className="line-clamp-2 text-xl leading-snug font-semibold">
+            <h2 className="text-xl leading-snug font-semibold break-words">
               {collection.name}
             </h2>
             <div className="flex flex-wrap gap-1.5">
@@ -47,8 +47,10 @@ export const MarketplaceCard = ({
                 Published {formatDate(latest.createdAt)}
               </span>
             </div>
-            <h3 className="text-sm font-semibold">{latest.title}</h3>
-            <p className="line-clamp-4 text-sm text-muted-foreground">
+            <h3 className="text-sm font-semibold break-words">
+              {latest.title}
+            </h3>
+            <p className="text-sm break-words whitespace-pre-line text-muted-foreground">
               {latest.description}
             </p>
           </div>

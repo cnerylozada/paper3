@@ -7,6 +7,7 @@ import { explorerTxUrl } from "@/components/utils";
 import { EmptyVersionList } from "@/components/collections/detail/EmptyVersionList";
 import { AssetVersionList } from "@/components/assets/AssetVersionList";
 import { CollectionAbout } from "@/components/collections/detail/CollectionAbout";
+import { VaultBalance } from "@/components/collections/detail/VaultBalance";
 import { MemberList } from "@/components/collections/detail/MemberList";
 import { CollectionHistoryButton } from "@/components/documents/CollectionHistoryButton";
 import { TeamApprovalList } from "@/components/assets/approvals/TeamApprovalList";
@@ -129,6 +130,12 @@ export default async function Page({
           </CollectionAbout>
         </div>
         <aside className="flex flex-col gap-6">
+          {collection.revenue_vault && (
+            <VaultBalance
+              vault={collection.revenue_vault}
+              memberCount={collection.memberList.length}
+            />
+          )}
           <MemberList
             userId={userId}
             memberList={collection.memberList}
