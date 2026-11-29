@@ -87,7 +87,42 @@ flowchart LR
 
 `paper3_split` is our Anchor program. Buyers pay USDC into the collection's vault, and **any member can call `withdraw`** to split the vault equally between all the authors.
 
-Earnings are never stored in a database. They are read from the chain: `vault balance + pot.total_withdrawn`.
+Earnings are never stored in a database. They are read from the chain: `vault balance + pot.total_withdrawn`. A student sees their share on the collection page and withdraws it to their own wallet with one click.
+
+### 4. Cash out to soles with Pollar
+
+A student in Peru doesn't want USDC, they want **soles in their bank account**. [Pollar](https://docs.pollar.xyz)'s off-ramp turns the withdrawn USDC into PEN by bank transfer.
+
+```mermaid
+sequenceDiagram
+    actor S as Student
+    participant A as Paper3 (server actions)
+    participant P as Pollar Server API
+    participant W as Privy wallet
+    S->>W: Withdraw my share (paper3_split)
+    S->>A: Cash out 10 USDC
+    A->>P: Link the wallet (EXTERNAL, Solana)
+    A->>P: Quote USDC → PEN, bank transfer, Peru
+    P-->>S: You get S/ 36.26, valid 15 min
+    S->>A: Bank details (fields Pollar asks for)
+    A->>P: Create the order
+    P-->>S: A transaction to sign
+    S->>W: Sign (not send)
+    W-->>A: Signed transaction
+    A->>P: Submit the signature
+    P->>P: Pays the fee, sends it, pays the soles
+    A->>P: Poll at nextPollAfter until completed
+```
+
+- **No Pollar login and no new wallet.** The student keeps their Privy wallet. Paper3 links it to Pollar as an external wallet (`PUT /v3/ramps/customers/wallets/SOLANA`) and names the student with our own user id (`x-pollar-external-user-id`).
+- **The secret key never reaches the browser.** Every Pollar call is a server action (`server/pollar.ts`).
+- **The bank form is built by Pollar.** Paper3 shows the `requiredFields` of the quote, so a new country or bank needs no code change.
+- **The student only signs.** Pollar adds its fee payer and sends the transaction, so the student needs no SOL for the cash out.
+- **One modal.** "Cash out to soles" opens from the dashboard, and right after a withdrawal. Only Peruvian bank accounts (CCI, 20 digits) are accepted for now.
+- **A lapsed signature doesn't break the order.** If the student signs too late, Pollar builds a new transaction (`409 SDK_RAMPS_ACTION_STALE` for the old one) and Paper3 reads the order again, so the student signs the new one.
+- **On devnet** it runs on the Pollar Sandbox: Circle's devnet USDC, 1 to 100 USDC per order, and a simulated bank transfer (any account number works).
+
+Where to look: `server/pollar.ts` (the Pollar calls), `components/cash-out/` (the modal, the forms and the signing) and `components/collections/detail/onchain/withdraw.ts` (the `paper3_split` withdraw).
 
 ---
 
@@ -101,6 +136,7 @@ Earnings are never stored in a database. They are read from the chain: `vault ba
 | **Solana Kit** + Codama | One typed client for RPC, tokens and our program (`client.paper3Split`) |
 | **Privy** | Google login and an embedded Solana wallet that signs every transaction |
 | **Pinata** | Metadata JSON, the fingerprint images and the PDFs |
+| **Pollar** (Server API, ramps) | Off-ramp: USDC on Solana to soles (PEN) in a Peruvian bank account |
 | **Supabase** | Users, collections, members, versions and approvals, accessed only from server actions |
 
 **`paper3_split` on devnet:** [`GXerem7cUu6MYn1cF773U6RpDsPBd2w7AS8AnhsuxqER`](https://explorer.solana.com/address/GXerem7cUu6MYn1cF773U6RpDsPBd2w7AS8AnhsuxqER?cluster=devnet)
@@ -130,15 +166,18 @@ Compare the result with the fingerprint in the NFT's metadata, then open the min
 |---|---|---|
 | 🎓 | **Students**: collections, versions, team approvals, provenance PDF, prices | ✅ Available now |
 | 💳 | **Buyers**: pay a major's price and read it for 60 days | 🔜 After the MVP |
-| 🏦 | **Cash out**: withdraw from the pot, then USDC to soles (PEN) in a Peruvian bank account with Pollar | 🔜 Next |
+| 🏦 | **Cash out**: withdraw from the pot, then USDC to soles (PEN) in a Peruvian bank account with Pollar | ✅ On devnet (Pollar Sandbox) |
 | 🧐 | **Reviewers**: paid reviews that point to one exact version | 🔜 After the MVP |
 | 📚 | **Journals**: submissions with proof of authorship and date | 📅 Q3 |
 
 ### Honest limits of this MVP
 
+**Next up: secure the PDFs.** It is the main thing left; the rest of the list can wait.
+
 - It runs on **devnet**, which can be reset. The record only proves ownership on mainnet.
 - PDFs are on **Pinata's public network**. Readers get a read-only viewer (no download or print button, no text selection), but that only hides the easy ways: the file still reaches the browser, so anyone who opens the Network tab can save it, and anyone with the Pinata link can read it. After the MVP the PDFs move behind a server route that checks the purchase, and the pages may be served as images.
-- Buying and withdrawing are on-chain (`paper3_split`), but the app has no working screens for them yet. "My purchases" and its reader use mocked data.
+- Buying is on-chain (`paper3_split`), but the app has no screen for it yet. "My purchases" and its reader use mocked data.
+- The cash out uses Pollar's sandbox: the bank transfer is simulated.
 - Server actions don't verify the Privy token yet.
 
 ---
@@ -159,6 +198,7 @@ SUPABASE_URL=
 SUPABASE_SECRET_KEY=        # server only, never exposed to the browser
 PINATA_JWT=
 PINATA_GATEWAY=
+POLLAR_API_KEY=             # sec_testnet_... (server only), with Pollar Sandbox on in Ramps
 ```
 
 Set up the database and start the app:

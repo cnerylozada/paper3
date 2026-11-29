@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { formatDate } from "@/components/utils";
 import { cn } from "@/lib/utils";
-import type { Purchase } from "@/server/my-purchases";
+import type { Purchase } from "@/server/purchases";
 import { ACCESS_DAYS, ENDING_SOON_DAYS } from "./models";
 
 // One major a user bought. Active: they read its latest version until the

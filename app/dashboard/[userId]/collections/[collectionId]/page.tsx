@@ -131,10 +131,7 @@ export default async function Page({
         </div>
         <aside className="flex flex-col gap-6">
           {collection.revenue_vault && (
-            <VaultBalance
-              vault={collection.revenue_vault}
-              memberCount={collection.memberList.length}
-            />
+            <VaultBalance userId={userId} vault={collection.revenue_vault} />
           )}
           <MemberList
             userId={userId}

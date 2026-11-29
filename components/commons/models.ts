@@ -1,4 +1,7 @@
-import type { useSignAndSendTransaction } from "@privy-io/react-auth/solana";
+import type {
+  useSignAndSendTransaction,
+  useSignTransaction,
+} from "@privy-io/react-auth/solana";
 
 // The Privy wallet, from useWalletAddress()
 export type Wallet = Parameters<
@@ -7,3 +10,6 @@ export type Wallet = Parameters<
 export type SignAndSendTransaction = ReturnType<
   typeof useSignAndSendTransaction
 >["signAndSendTransaction"];
+export type SignTransaction = ReturnType<
+  typeof useSignTransaction
+>["signTransaction"];

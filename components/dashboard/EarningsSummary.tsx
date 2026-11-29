@@ -56,15 +56,13 @@ export const EarningsSummary = ({
       <CardContent>
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>
-            <dt className="text-sm text-muted-foreground">Collections</dt>
+            <dt className="text-sm text-muted-foreground">Your collections</dt>
             <dd className="text-3xl font-semibold tabular-nums">
               {collectionCount}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-muted-foreground">
-              Waiting in your vaults (your share)
-            </dt>
+            <dt className="text-sm text-muted-foreground">Ready to withdraw</dt>
             <dd className="flex items-baseline gap-2">
               {data ? (
                 <>

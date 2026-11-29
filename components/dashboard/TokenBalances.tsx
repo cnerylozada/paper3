@@ -9,20 +9,13 @@ import { CopyAddress } from "@/components/CopyAddress";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { formatTokenAmount } from "@/components/utils";
 import { AppClient } from "@/lib/solana";
@@ -35,7 +28,7 @@ const USDT = address("EJwZgeZrdC8TXTQbQBoL6bfuAnFUUy1PVCMB4DYPzVaS");
 const SYMBOL: Record<string, string> = { [USDC]: "USDC", [USDT]: "USDT" };
 
 // Hardcoded for now
-const MINTS = [USDC, USDT];
+const MINTS = [USDC];
 
 export const TokenBalances = () => {
   const client = useClient<AppClient>();
@@ -79,74 +72,49 @@ export const TokenBalances = () => {
   if (!wallet) return noWalletFallback;
 
   return (
-    <Card className="w-full max-w-2xl">
+    <Card size="sm" className="w-full max-w-2xl">
       <CardHeader>
         <CardTitle>Token balances</CardTitle>
-        <CardDescription>Associated token accounts on devnet</CardDescription>
+        <CardAction>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Refresh balances"
+            title="Refresh balances"
+            disabled={isFetching}
+            onClick={() => refresh()}
+          >
+            <RefreshCw className={cn(isFetching && "animate-spin")} />
+          </Button>
+        </CardAction>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col divide-y">
         {status === "error" ? (
-          <div className="flex items-center gap-1">
-            <p role="alert" className="text-sm text-destructive">
-              Could not load balances.
-            </p>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Refresh balances"
-              title="Refresh balances"
-              disabled={isFetching}
-              onClick={() => refresh()}
+          <p role="alert" className="text-sm text-destructive">
+            Could not load balances. Try refreshing.
+          </p>
+        ) : data ? (
+          data.map(({ mint, ata, balance }) => (
+            <div
+              key={mint}
+              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1"
             >
-              <RefreshCw className={cn(isFetching && "animate-spin")} />
-            </Button>
-          </div>
+              <div className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
+                <span className="text-sm font-semibold text-foreground">
+                  {SYMBOL[mint] ?? "Token"}
+                </span>
+                <span className="flex items-center gap-1.5">
+                  Mint <CopyAddress value={mint} />
+                </span>
+                <span className="flex items-center gap-1.5">
+                  Account <CopyAddress value={ata} />
+                </span>
+              </div>
+              <p className="text-base font-semibold tabular-nums">{balance}</p>
+            </div>
+          ))
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Mint</TableHead>
-                <TableHead>ATA</TableHead>
-                <TableHead className="text-right">Balance</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {data
-                ? data.map(({ mint, ata, balance }) => (
-                    <TableRow key={mint}>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          {SYMBOL[mint] && (
-                            <span className="font-semibold">
-                              {SYMBOL[mint]}
-                            </span>
-                          )}
-                          <CopyAddress value={mint} />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <CopyAddress value={ata} />
-                      </TableCell>
-                      <TableCell className="text-right font-medium tabular-nums">
-                        {balance}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                : MINTS.map((mint) => (
-                    <TableRow key={mint}>
-                      <TableCell>
-                        <Skeleton className="h-4 w-24" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="h-4 w-24" />
-                      </TableCell>
-                      <TableCell>
-                        <Skeleton className="ml-auto h-4 w-12" />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-            </TableBody>
-          </Table>
+          MINTS.map((mint) => <Skeleton key={mint} className="h-8 w-full" />)
         )}
       </CardContent>
     </Card>

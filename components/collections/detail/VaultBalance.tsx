@@ -3,8 +3,9 @@
 import { address } from "@solana/kit";
 import { useClient, useRequest } from "@solana/react";
 import { ExternalLink, RefreshCw } from "lucide-react";
-import { useMemo } from "react";
+import { useCallback } from "react";
 import { CopyAddress } from "@/components/CopyAddress";
+import { useWalletAddress } from "@/components/hooks";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -17,24 +18,46 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { explorerAddressUrl, formatTokenAmount } from "@/components/utils";
 import { AppClient } from "@/lib/solana";
 import { cn } from "@/lib/utils";
+import { WithdrawButton } from "./WithdrawButton";
 
 // The USDC in the collection's revenue vault right now: what buyers paid and
-// the authors have not withdrawn yet. It is read from the chain
+// the authors have not withdrawn yet, and the connected member's share of it.
+// Everything is read from the chain
 export const VaultBalance = ({
+  userId,
   vault,
-  memberCount,
 }: {
+  userId: string;
   vault: string;
-  memberCount: number; // the pot splits what is in it equally between them
 }) => {
   const client = useClient<AppClient>();
+  const { wallet } = useWalletAddress();
 
-  const source = useMemo(
-    () => client.rpc.getTokenAccountBalance(address(vault)),
-    [client, vault],
-  );
+  // The vault is the pot's USDC account, so its owner is the pot
+  const source = useCallback(async () => {
+    const [{ value: balance }, vaultAccount] = await Promise.all([
+      client.rpc.getTokenAccountBalance(address(vault)).send(),
+      client.token.accounts.token.fetch(address(vault)),
+    ]);
+    const pot = await client.paper3Split.accounts.pot.fetch(
+      vaultAccount.data.owner,
+    );
+    return { balance, pot };
+  }, [client, vault]);
   const { data, status, refresh } = useRequest(source);
   const isFetching = status === "fetching";
+
+  // Each member is owed an equal part of everything ever paid (what is in the
+  // vault plus what was withdrawn) minus what they already took
+  const memberList = data?.pot.data.members ?? [];
+  const me = memberList.find((member) => member.wallet === wallet?.address);
+  const totalEarned = data
+    ? BigInt(data.balance.amount) + data.pot.data.totalWithdrawn
+    : BigInt(0);
+  const owed = me
+    ? totalEarned / BigInt(memberList.length) - me.withdrawn
+    : BigInt(0);
+  const myShare = owed > BigInt(0) ? owed : BigInt(0);
 
   return (
     <Card>
@@ -62,7 +85,7 @@ export const VaultBalance = ({
         ) : data ? (
           <p className="flex items-baseline gap-2">
             <span className="text-4xl font-semibold tracking-tight tabular-nums">
-              {data.value.uiAmountString}
+              {data.balance.uiAmountString}
             </span>
             <span className="text-lg text-muted-foreground">USDC</span>
           </p>
@@ -70,17 +93,28 @@ export const VaultBalance = ({
           <Skeleton className="h-10 w-40" />
         )}
         {data && (
-          <p className="rounded-lg bg-muted/40 p-3 text-sm text-muted-foreground">
-            Split equally between {memberCount}{" "}
-            {memberCount === 1 ? "author" : "authors"}:{" "}
-            <span className="font-semibold text-foreground">
-              {formatTokenAmount(
-                BigInt(data.value.amount) / BigInt(memberCount),
-                data.value.decimals,
-              )}{" "}
-              USDC each
-            </span>
-          </p>
+          <div className="flex flex-col gap-3 rounded-lg bg-muted/40 p-3 text-sm">
+            <p className="text-muted-foreground">
+              Split equally between {memberList.length}{" "}
+              {memberList.length === 1 ? "author" : "authors"}.{" "}
+              {me && (
+                <>
+                  Yours:{" "}
+                  <span className="font-semibold text-foreground">
+                    {formatTokenAmount(myShare, data.balance.decimals)} USDC
+                  </span>
+                </>
+              )}
+            </p>
+            {me && (
+              <WithdrawButton
+                userId={userId}
+                pot={data.pot.address}
+                disabled={myShare === BigInt(0)}
+                onWithdrawn={refresh}
+              />
+            )}
+          </div>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <CopyAddress value={vault} />

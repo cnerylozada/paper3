@@ -3,7 +3,7 @@ import { AppLinkButton } from "@/components/commons/AppLinkButton";
 import { AccessLegend } from "@/components/my-purchases/AccessLegend";
 import { PurchaseCard } from "@/components/my-purchases/PurchaseCard";
 import { Card, CardContent } from "@/components/ui/card";
-import { getPurchaseList } from "@/server/my-purchases";
+import { getPurchaseList } from "@/server/purchases";
 
 // The majors a user bought, expired ones too, grouped by collection
 export default async function Page({

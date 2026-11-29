@@ -6,7 +6,7 @@ import { useUserId } from "@/components/hooks";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// Home and Marketplace are public; My purchases needs a logged in user
+// Home and Marketplace are public; the rest needs a logged in user
 export const HeaderNav = () => {
   const pathname = usePathname();
   const userId = useUserId();
@@ -17,8 +17,8 @@ export const HeaderNav = () => {
     { href: "/marketplace", label: "Marketplace" },
     ...(userId
       ? [
-          { href: `/dashboard/${userId}/my-purchases`, label: "My purchases" },
           { href: `/dashboard/${userId}`, label: "Dashboard" },
+          { href: `/dashboard/${userId}/my-purchases`, label: "My purchases" },
         ]
       : []),
   ];

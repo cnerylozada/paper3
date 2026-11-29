@@ -3,7 +3,7 @@ import { BackLink } from "@/components/commons/BackLink";
 import { PdfReader } from "@/components/my-purchases/PdfReader";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/components/utils";
-import { getPurchaseToRead } from "@/server/my-purchases";
+import { getPurchaseToRead } from "@/server/purchases";
 
 // Reads the latest version of a major the user bought, while the access lasts
 export default async function Page({
