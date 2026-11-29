@@ -210,6 +210,54 @@ export type Database = {
           },
         ]
       }
+      purchases: {
+        Row: {
+          buyer_id: string
+          collection_id: string
+          created_at: string
+          expires_at: string
+          id: string
+          major: number
+          paid_usd: number
+          tx_signature: string
+        }
+        Insert: {
+          buyer_id: string
+          collection_id: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          major: number
+          paid_usd: number
+          tx_signature: string
+        }
+        Update: {
+          buyer_id?: string
+          collection_id?: string
+          created_at?: string
+          expires_at?: string
+          id?: string
+          major?: number
+          paid_usd?: number
+          tx_signature?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "purchases_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "purchases_collection_id_fkey"
+            columns: ["collection_id"]
+            isOneToOne: false
+            referencedRelation: "collections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       users: {
         Row: {
           avatar_url: string | null

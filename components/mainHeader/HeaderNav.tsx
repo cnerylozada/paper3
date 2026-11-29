@@ -11,13 +11,13 @@ export const HeaderNav = () => {
   const pathname = usePathname();
   const userId = useUserId();
 
-  // The longest match wins, so /dashboard/<id> is not active on /dashboard/<id>/purchases
+  // The longest match wins, so /dashboard/<id> is not active on /dashboard/<id>/my-purchases
   const linkList = [
     { href: "/", label: "Home" },
     { href: "/marketplace", label: "Marketplace" },
     ...(userId
       ? [
-          { href: `/dashboard/${userId}/purchases`, label: "My purchases" },
+          { href: `/dashboard/${userId}/my-purchases`, label: "My purchases" },
           { href: `/dashboard/${userId}`, label: "Dashboard" },
         ]
       : []),
