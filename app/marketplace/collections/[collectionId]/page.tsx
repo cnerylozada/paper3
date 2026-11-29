@@ -72,6 +72,7 @@ export default async function Page({
           {collection.majorList.map((major, index) => (
             <MarketplaceMajorCard
               key={major.major}
+              collectionId={collection.id}
               major={major}
               isLatest={index === 0}
             />

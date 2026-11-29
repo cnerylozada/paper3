@@ -60,7 +60,7 @@ export const getMarketplaceCollection = async (id: string) => {
   const { data, error } = await supabase
     .from("collections")
     .select(
-      "id, mode, name, description, field, keywords, created_at, members:collection_members(is_creator, users(wallet_address)), assets(version, price_usd, title, description, document_type, language, created_at, mint_tx_signature)",
+      "id, mode, name, description, field, keywords, created_at, members:collection_members(is_creator, users(wallet_address)), assets(version, price_usd, title, description, document_type, language, created_at, mint_tx_signature, whats_new)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -99,6 +99,7 @@ export const getMarketplaceCollection = async (id: string) => {
         priceUsd:
           mintedList.find((a) => a.version === `${major}.0`)?.price_usd ?? null,
         latestVersion: newest.version,
+        whatsNew: newest.whats_new,
         title: newest.title,
         description: newest.description,
         documentType: newest.document_type,

@@ -55,14 +55,22 @@ export default async function Page({
             </Badge>
           )}
         </div>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {collection.name}
-          </h1>
-          <CollectionHistoryButton
-            userId={userId}
-            collectionId={collectionId}
-          />
+        <h1 className="text-3xl font-semibold tracking-tight">
+          {collection.name}
+        </h1>
+        <div className="flex flex-col items-end gap-2">
+          <p className="max-w-2xl text-right text-sm text-muted-foreground">
+            A document that proves you wrote this work and when you published
+            it. It has the names of the authors, every version you published, a
+            unique code for each paper, and links and QR codes to the records
+            saved on the blockchain. Anyone can use it to check it&apos;s real.
+          </p>
+          <div>
+            <CollectionHistoryButton
+              userId={userId}
+              collectionId={collectionId}
+            />
+          </div>
         </div>
       </div>
 

@@ -1,16 +1,18 @@
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { AppLinkButton } from "@/components/commons/AppLinkButton";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { formatDate } from "@/components/utils";
 import { cn } from "@/lib/utils";
 import type { MarketplaceCollectionDetail } from "@/server/marketplace";
 
 // One major of a collection for a buyer: what it is, the version they would
-// read and its price. Buying is not built yet, so the button is disabled
+// read and its price. Its button opens the major page
 export const MarketplaceMajorCard = ({
+  collectionId,
   major,
   isLatest,
 }: {
+  collectionId: string;
   major: MarketplaceCollectionDetail["majorList"][number];
   isLatest: boolean;
 }) => (
@@ -56,7 +58,12 @@ export const MarketplaceMajorCard = ({
         )}
         <span className="text-sm text-muted-foreground">/ 60 days</span>
       </div>
-      <Button disabled>View {major.major}</Button>
+      <AppLinkButton
+        href={`/marketplace/collections/${collectionId}/${major.major}`}
+        outline
+      >
+        View {major.major}
+      </AppLinkButton>
     </CardFooter>
   </Card>
 );

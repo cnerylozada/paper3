@@ -83,9 +83,26 @@ flowchart LR
     V --> X[Creator executes:<br/>the vault mints it]
 ```
 
-### 3. Get paid
+### 3. Buy a major (x402) and get paid
 
-`paper3_split` is our Anchor program. Buyers pay USDC into the collection's vault, and **any member can call `withdraw`** to split the vault equally between all the authors.
+A buyer opens a major on the marketplace and clicks **Unlock**. Buying follows [x402](https://x402.org): the server answers `402 Payment Required` with what to pay, the buyer pays, and the request is sent again with the proof.
+
+```mermaid
+sequenceDiagram
+    actor B as Buyer
+    participant A as Paper3 API
+    participant V as Collection vault<br/>(paper3_split)
+    B->>A: POST /api/collections/:id/majors/:major/purchase
+    A-->>B: 402 · accepts: price in USDC, payTo = vault
+    B->>V: USDC transfer (signed with Privy)
+    B->>A: same POST + X-PAYMENT (tx signature)
+    A->>A: read the tx on chain: buyer signed it,<br/>vault got at least the price
+    A-->>B: 200 · purchaseId → the reader
+```
+
+The USDC goes **straight into the collection's vault**, a token account owned by the `paper3_split` pot: no author, and not Paper3, can take it out except through the program. The buyer reads the newest minor of that major for 60 days, and a purchase that is still active is never charged again. On devnet the buyer's wallet needs some devnet USDC and a little SOL, because it pays the transaction fee (the app says which one is missing before opening the wallet).
+
+`paper3_split` is our Anchor program. **Any member can call `withdraw`** to split the vault equally between all the authors.
 
 Earnings are never stored in a database. They are read from the chain: `vault balance + pot.total_withdrawn`. A student sees their share on the collection page and withdraws it to their own wallet with one click.
 
@@ -165,7 +182,7 @@ Compare the result with the fingerprint in the NFT's metadata, then open the min
 | | Who | Status |
 |---|---|---|
 | 🎓 | **Students**: collections, versions, team approvals, provenance PDF, prices | ✅ Available now |
-| 💳 | **Buyers**: pay a major's price and read it for 60 days | 🔜 After the MVP |
+| 💳 | **Buyers**: pay a major's price in USDC (x402) and read it for 60 days | ✅ On devnet |
 | 🏦 | **Cash out**: withdraw from the pot, then USDC to soles (PEN) in a Peruvian bank account with Pollar | ✅ On devnet (Pollar Sandbox) |
 | 🧐 | **Reviewers**: paid reviews that point to one exact version | 🔜 After the MVP |
 | 📚 | **Journals**: submissions with proof of authorship and date | 📅 Q3 |
@@ -176,7 +193,7 @@ Compare the result with the fingerprint in the NFT's metadata, then open the min
 
 - It runs on **devnet**, which can be reset. The record only proves ownership on mainnet.
 - PDFs are on **Pinata's public network**. Readers get a read-only viewer (no download or print button, no text selection), but that only hides the easy ways: the file still reaches the browser, so anyone who opens the Network tab can save it, and anyone with the Pinata link can read it. After the MVP the PDFs move behind a server route that checks the purchase, and the pages may be served as images.
-- Buying is on-chain (`paper3_split`), but the app has no screen for it yet. "My purchases" and its reader use mocked data.
+- Buying is a very simple x402 without a facilitator: the buyer sends the USDC transfer and pays its SOL fee, and the server only verifies it on chain.
 - The cash out uses Pollar's sandbox: the bank transfer is simulated.
 - Server actions don't verify the Privy token yet.
 
