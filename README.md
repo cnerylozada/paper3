@@ -137,8 +137,8 @@ Compare the result with the fingerprint in the NFT's metadata, then open the min
 ### Honest limits of this MVP
 
 - It runs on **devnet**, which can be reset. The record only proves ownership on mainnet.
-- PDFs are on **Pinata's public network**. Access is not gated yet, so anyone with a link can read a paper.
-- Buying and withdrawing are on-chain (`paper3_split`), but the app has no screens for them yet.
+- PDFs are on **Pinata's public network**. Readers get a read-only viewer (no download or print button, no text selection), but that only hides the easy ways: the file still reaches the browser, so anyone who opens the Network tab can save it, and anyone with the Pinata link can read it. After the MVP the PDFs move behind a server route that checks the purchase, and the pages may be served as images.
+- Buying and withdrawing are on-chain (`paper3_split`), but the app has no working screens for them yet. "My purchases" and its reader use mocked data.
 - Server actions don't verify the Privy token yet.
 
 ---
