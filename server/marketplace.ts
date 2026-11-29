@@ -1,5 +1,6 @@
 "use server";
 
+import { connection } from "next/server";
 import { getNextVersion } from "@/components/assets/version";
 import { shortenAddress } from "@/components/utils";
 import { supabase } from "@/lib/supabase";
@@ -7,6 +8,7 @@ import { supabase } from "@/lib/supabase";
 // Public: the collections with at least one minted version, each with its
 // latest minted version. Only what the marketplace shows (no files, no wallets)
 export const getMarketplaceCollectionList = async () => {
+  await connection(); // read on every request, not once at build time
   const { data, error } = await supabase
     .from("collections")
     .select(
